@@ -1,0 +1,1670 @@
+{
+  "name": "Retell Voice Agent — Appointment Booking Backend",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {
+          "rawBody": true
+        },
+        "path": "retell-booking",
+        "responseMode": "responseNode"
+      },
+      "id": "9c8e166d-6844-486c-88dd-634ed7a661a6",
+      "name": "Retell Tool Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json;\nlet tool = '';\nlet args = {};\nlet callId = '';\nif (body.name && body.args) {\n  tool = String(body.name);\n  args = body.args || {};\n  callId = (body.call && body.call.call_id) || '';\n} else if (body.function_call) {\n  tool = String(body.function_call.name || '');\n  try { args = JSON.parse(body.function_call.arguments || '{}'); } catch (e) { args = {}; }\n} else if (body.event) {\n  tool = '__event__';\n  args = { event: body.event };\n  callId = (body.call && body.call.call_id) || '';\n} else {\n  tool = String(body.tool || '');\n  args = body.arguments || {};\n}\nconst callFrom = (body.call && (body.call.from_number || body.call.from)) || body.from_number || '';\nreturn [{ json: { tool, args, call_id: callId, call_from_number: callFrom } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "aff11964-2cfd-4f1f-985d-72a6b2b5fbdf",
+      "name": "Route Tool Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "408efbbe-6e39-43e2-b140-a8e464e6038b",
+            "leftValue": "={{ $json.tool }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "check_availability"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "ab7113cf-6322-4fc1-9161-fe8160b8b7e6",
+      "name": "Is Check Availability?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "b20ce08b-f4be-4700-9d50-5a008471dd32",
+            "leftValue": "={{ $json.tool }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "book_appointment"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "e977a5db-cda0-4673-a530-799d130265ba",
+      "name": "Is Book Appointment?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "5d0741e8-146c-4f98-a005-1108a8450aa3",
+            "leftValue": "={{ $json.tool }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "reschedule_appointment"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "1249b29e-54a2-4c46-9083-b5572237c550",
+      "name": "Is Reschedule?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3060,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "97ff576e-3674-4208-80aa-27c86fe2d319",
+            "leftValue": "={{ $json.tool }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "cancel_appointment"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "3734da34-9276-4b9c-ab79-9bcb8ee82499",
+      "name": "Is Cancel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "c70745ee-688f-4260-a9e6-b9b9eef70a94",
+            "leftValue": "={{ $json.tool }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "take_message"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "80487b75-8019-45a7-844f-0a5defaf389a",
+      "name": "Is Take Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { success: true, message: 'Event received, no action needed.' } }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "5111e658-397f-41eb-96f8-d47c9c8969db",
+      "name": "Acknowledge Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "responseCode": 200
+      },
+      "id": "4e3a7e03-2e78-4f68-bdce-1f21b01b4ac8",
+      "name": "Respond to Retell",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        4100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || {};\nconst date = String(args.date || '');\nconst service = String(args.service || '');\n// Business hours and slot length — change these to match the business.\nconst OPEN_HOUR = 9;\nconst CLOSE_HOUR = 17;\nconst SLOT_MINUTES = 30;\nconst TIMEZONE_OFFSET = 'PASTE_YOUR_TIMEZONE_OFFSET_HERE';\nconst slots = [];\nfor (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {\n  for (let m = 0; m < 60; m += SLOT_MINUTES) {\n    slots.push(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));\n  }\n}\nreturn [{ json: {\n  tool: input.tool, args: args, call_id: input.call_id,\n  date: date, service: service, slots: slots, slot_minutes: SLOT_MINUTES,\n  timezone_offset: TIMEZONE_OFFSET,\n  dayStart: date + 'T00:00:00' + TIMEZONE_OFFSET,\n  dayEnd: date + 'T23:59:59' + TIMEZONE_OFFSET\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "fdd679c0-c83c-4dc2-8d25-fac25cc90698",
+      "name": "Compute Day Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "getAll",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "timeMin": "={{ $json.dayStart }}",
+        "timeMax": "={{ $json.dayEnd }}",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "1749e010-01e1-47b5-9f7f-a6615457453b",
+      "name": "Get Day Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        700
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Compute Day Slots').first().json;\nconst events = $input.all().map(function (i) { return i.json; });\nconst free = [];\nfor (const slot of (prev.slots || [])) {\n  const startMs = new Date(prev.date + 'T' + slot + ':00' + prev.timezone_offset).getTime();\n  const endMs = startMs + prev.slot_minutes * 60000;\n  let clash = false;\n  for (const ev of events) {\n    const s = ev.start && (ev.start.dateTime || ev.start.date);\n    const e = ev.end && (ev.end.dateTime || ev.end.date);\n    if (!s || !e) continue;\n    if (String(s).indexOf('T') === -1) { clash = true; break; }\n    const bs = new Date(s).getTime();\n    const be = new Date(e).getTime();\n    if (startMs < be && endMs > bs) { clash = true; break; }\n  }\n  if (!clash) free.push(slot);\n}\nconst shown = free.slice(0, 5);\nreturn [{ json: {\n  success: true,\n  date: prev.date,\n  service: prev.service || '',\n  free_slots: shown,\n  message: shown.length > 0\n    ? 'Free times on ' + prev.date + ': ' + shown.join(', ') + '.'\n    : 'Sorry, there are no free times on ' + prev.date + '.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b47bf36a-e86f-4481-ae3d-21b44beac5dd",
+      "name": "Filter Free Slots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || {};\nconst date = String(args.date || '');\nconst time = String(args.time || '');\nconst duration = Number(args.duration_minutes) || 30;\nconst offset = 'PASTE_YOUR_TIMEZONE_OFFSET_HERE';\nconst startIso = date + 'T' + time + ':00' + offset;\nconst endIso = new Date(new Date(startIso).getTime() + duration * 60000).toISOString();\nconst name = String(args.customer_name || '');\nconst phone = String(args.phone || '');\nconst service = String(args.service || '');\nconst notes = String(args.notes || '');\nconst email = String(args.email || '');\nreturn [{ json: {\n  tool: input.tool, args: args, call_id: input.call_id,\n  customer_name: name, phone: phone, service: service,\n  date: date, time: time, duration_minutes: duration, notes: notes, email: email,\n  start_iso: startIso, end_iso: endIso,\n  summary: service + ' — ' + name,\n  description: 'Booked by phone (AI receptionist). Name: ' + name + '. Phone: ' + phone + '. Service: ' + service + '. Notes: ' + notes\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "42f08424-1a4d-4288-8401-37d7bcc7980e",
+      "name": "Build Booking Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "create",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "start": "={{ $json.start_iso }}",
+        "end": "={{ $json.end_iso }}",
+        "summary": "={{ $json.summary }}",
+        "description": "={{ $json.description }}"
+      },
+      "id": "c79dc8cc-efdf-483b-ad11-731b04ab4674",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Build Booking Details').first().json;\nconst ev = $('Create Calendar Event').first().json;\nreturn [{ json: {\n  Timestamp: new Date().toISOString(),\n  Name: d.customer_name,\n  Phone: d.phone,\n  Service: d.service,\n  Date: d.date,\n  Time: d.time,\n  Status: 'Booked',\n  'Event ID': ev.id || ''\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6b5b67bb-d024-4e35-9c74-a75559ee288b",
+      "name": "Build Booking Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Appointments",
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "fad176f6-083a-4f63-ac54-026573ba74a8",
+      "name": "Log Booking in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        3320,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Build Booking Details').first().json.email || 'PASTE_YOUR_STAFF_EMAIL_HERE' }}",
+        "subject": "={{ 'Appointment confirmed: ' + $('Build Booking Details').first().json.service + ' on ' + $('Build Booking Details').first().json.date + ' at ' + $('Build Booking Details').first().json.time }}",
+        "emailType": "text",
+        "message": "={{ 'Hello ' + $('Build Booking Details').first().json.customer_name + ', your appointment is confirmed. Service: ' + $('Build Booking Details').first().json.service + '. Date: ' + $('Build Booking Details').first().json.date + '. Time: ' + $('Build Booking Details').first().json.time + '. Address: [BUSINESS ADDRESS]. To change it, call [BUSINESS PHONE NUMBER]. Thank you! — [BUSINESS NAME]' }}",
+        "options": {}
+      },
+      "id": "78b56594-aebd-4d18-808a-3af0261c9485",
+      "name": "Send Booking Confirmation",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3580,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Build Booking Details').first().json;\nconst ev = $('Create Calendar Event').first().json;\nreturn [{ json: {\n  success: true,\n  event_id: ev.id || '',\n  customer_name: d.customer_name,\n  service: d.service,\n  date: d.date,\n  time: d.time,\n  message: 'Booked. ' + d.customer_name + ', ' + d.service + ' on ' + d.date + ' at ' + d.time + '. A confirmation email has been sent.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ab9601df-e022-4436-94c8-13fd27a1977a",
+      "name": "Booking Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || {};\nconst offset = 'PASTE_YOUR_TIMEZONE_OFFSET_HERE';\nconst duration = Number(args.duration_minutes) || 30;\nconst newStart = String(args.new_date || '') + 'T' + String(args.new_time || '') + ':00' + offset;\nconst newEnd = new Date(new Date(newStart).getTime() + duration * 60000).toISOString();\nreturn [{ json: {\n  tool: input.tool, args: args, call_id: input.call_id,\n  customer_name: String(args.customer_name || ''),\n  old_date: String(args.old_date || ''),\n  old_time: String(args.old_time || ''),\n  new_date: String(args.new_date || ''),\n  new_time: String(args.new_time || ''),\n  duration_minutes: duration,\n  new_start_iso: newStart, new_end_iso: newEnd,\n  oldDayStart: String(args.old_date || '') + 'T00:00:00' + offset,\n  oldDayEnd: String(args.old_date || '') + 'T23:59:59' + offset\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "114ddbac-9a26-41fa-ab6a-a969cfe88358",
+      "name": "Build Reschedule Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "getAll",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "timeMin": "={{ $json.oldDayStart }}",
+        "timeMax": "={{ $json.oldDayEnd }}",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "3669b871-321f-482b-9dac-4a84fa0db80d",
+      "name": "Find Old Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        1500
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Build Reschedule Details').first().json;\nconst name = (prev.customer_name || '').toLowerCase();\nconst events = $input.all().map(function (i) { return i.json; });\nlet found = null;\nfor (const ev of events) {\n  const summary = String(ev.summary || '').toLowerCase();\n  if (name && summary.indexOf(name) !== -1) { found = ev; break; }\n}\nreturn [{ json: {\n  tool: prev.tool, args: prev.args, call_id: prev.call_id,\n  customer_name: prev.customer_name,\n  old_date: prev.old_date, old_time: prev.old_time,\n  new_date: prev.new_date, new_time: prev.new_time,\n  duration_minutes: prev.duration_minutes,\n  new_start_iso: prev.new_start_iso, new_end_iso: prev.new_end_iso,\n  event_id: found ? (found.id || '') : '',\n  event_summary: found ? (found.summary || '') : '',\n  found: !!found\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "61cc0e9d-f3f4-4046-977c-a9a62fd847a8",
+      "name": "Find Event by Name",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "afa08493-53f4-4fc6-9a57-b6c720c02f41",
+            "leftValue": "={{ $json.event_id }}",
+            "operator": {
+              "type": "string",
+              "operation": "notEquals"
+            },
+            "rightValue": ""
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "23b96809-78a5-4f5c-8b40-102c14efdedd",
+      "name": "Event Found? (Reschedule)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3320,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "delete",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "eventId": "={{ $json.event_id }}"
+      },
+      "id": "5d26ac38-d9f9-4f95-8e7a-556566b02630",
+      "name": "Delete Old Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        3580,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "create",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "start": "={{ $('Find Event by Name').first().json.new_start_iso }}",
+        "end": "={{ $('Find Event by Name').first().json.new_end_iso }}",
+        "summary": "={{ $('Find Event by Name').first().json.event_summary }}",
+        "description": "={{ 'Rescheduled by phone (AI receptionist). New time: ' + $('Find Event by Name').first().json.new_date + ' ' + $('Find Event by Name').first().json.new_time }}"
+      },
+      "id": "e438b871-9bbc-43d6-b7b5-a3b3e09e868e",
+      "name": "Create Replacement Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event by Name').first().json;\nconst ev = $('Create Replacement Event').first().json;\nreturn [{ json: {\n  Timestamp: new Date().toISOString(),\n  Name: f.customer_name,\n  Phone: '',\n  Service: f.event_summary || '',\n  Date: f.new_date,\n  Time: f.new_time,\n  Status: 'Rescheduled (was ' + f.old_date + ' ' + f.old_time + ')',\n  'Event ID': ev.id || '',\n  Notes: ''\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7bfe94e8-27fc-41dc-86ad-2a5c839dfe70",
+      "name": "Build Reschedule Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4100,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Appointments",
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "c92a46bc-0bd5-4b92-9a56-e4a14f6b54e7",
+      "name": "Log Reschedule in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        4360,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "PASTE_YOUR_STAFF_EMAIL_HERE",
+        "subject": "={{ 'Appointment rescheduled: ' + $('Find Event by Name').first().json.customer_name + ' moved to ' + $('Find Event by Name').first().json.new_date + ' ' + $('Find Event by Name').first().json.new_time }}",
+        "emailType": "text",
+        "message": "={{ 'The AI receptionist rescheduled an appointment. Customer: ' + $('Find Event by Name').first().json.customer_name + '. Old: ' + $('Find Event by Name').first().json.old_date + ' ' + $('Find Event by Name').first().json.old_time + '. New: ' + $('Find Event by Name').first().json.new_date + ' ' + $('Find Event by Name').first().json.new_time + '.' }}",
+        "options": {}
+      },
+      "id": "e1c59a9c-7712-451a-bdd3-e89d2583b23b",
+      "name": "Notify Staff of Reschedule",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4620,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event by Name').first().json;\nconst ev = $('Create Replacement Event').first().json;\nreturn [{ json: {\n  success: true,\n  event_id: ev.id || '',\n  customer_name: f.customer_name,\n  date: f.new_date, time: f.new_time,\n  message: 'Rescheduled. ' + f.customer_name + ' is now booked on ' + f.new_date + ' at ' + f.new_time + '.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "b97abc7f-93c3-42ea-be10-50321dc3dea6",
+      "name": "Reschedule Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4880,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event by Name').first().json;\nreturn [{ json: {\n  success: false,\n  customer_name: f.customer_name,\n  date: f.old_date, time: f.old_time,\n  message: 'I could not find a booking for ' + f.customer_name + ' on ' + f.old_date + ' at ' + f.old_time + '. Please check the name and date, or take a message.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "40257ac4-8b0f-4a8f-b655-0c6f36dc1fce",
+      "name": "Reschedule Not Found",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3580,
+        1700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || {};\nconst offset = 'PASTE_YOUR_TIMEZONE_OFFSET_HERE';\nreturn [{ json: {\n  tool: input.tool, args: args, call_id: input.call_id,\n  customer_name: String(args.customer_name || ''),\n  date: String(args.date || ''),\n  time: String(args.time || ''),\n  dayStart: String(args.date || '') + 'T00:00:00' + offset,\n  dayEnd: String(args.date || '') + 'T23:59:59' + offset\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "9ead873f-e59e-4fc8-aff5-416d7d305bcb",
+      "name": "Build Cancel Details",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "getAll",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "timeMin": "={{ $json.dayStart }}",
+        "timeMax": "={{ $json.dayEnd }}",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "1eabcfa8-4335-4068-8054-9ba36b80dfdf",
+      "name": "Find Events to Cancel",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        1900
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Build Cancel Details').first().json;\nconst name = (prev.customer_name || '').toLowerCase();\nconst events = $input.all().map(function (i) { return i.json; });\nlet found = null;\nfor (const ev of events) {\n  const summary = String(ev.summary || '').toLowerCase();\n  if (name && summary.indexOf(name) !== -1) { found = ev; break; }\n}\nreturn [{ json: {\n  tool: prev.tool, args: prev.args, call_id: prev.call_id,\n  customer_name: prev.customer_name,\n  date: prev.date, time: prev.time,\n  event_id: found ? (found.id || '') : '',\n  event_summary: found ? (found.summary || '') : '',\n  found: !!found\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "c35f7ffd-75b7-4da6-aac5-481502c4e740",
+      "name": "Find Event to Cancel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "85edbfb7-0ee6-4a9d-9360-998975339342",
+            "leftValue": "={{ $json.event_id }}",
+            "operator": {
+              "type": "string",
+              "operation": "notEquals"
+            },
+            "rightValue": ""
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      },
+      "id": "ab73c138-c84d-4dc4-ab3e-de6d1fdab94a",
+      "name": "Event Found? (Cancel)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3320,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "operation": "delete",
+        "calendarId": "PASTE_YOUR_GOOGLE_CALENDAR_ID_HERE",
+        "eventId": "={{ $json.event_id }}"
+      },
+      "id": "57fb5d0f-52fc-48a2-a127-0deeed300a83",
+      "name": "Delete Cancelled Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        3580,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event to Cancel').first().json;\nreturn [{ json: {\n  Timestamp: new Date().toISOString(),\n  Name: f.customer_name,\n  Phone: '',\n  Service: f.event_summary || '',\n  Date: f.date,\n  Time: f.time,\n  Status: 'Cancelled',\n  'Event ID': f.event_id || '',\n  Notes: ''\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "8db75543-6be8-4edf-b3e2-259d05f92af4",
+      "name": "Build Cancel Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Appointments",
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "6040dd75-2049-41bb-8a1a-526eed51a853",
+      "name": "Log Cancellation in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        4100,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "PASTE_YOUR_STAFF_EMAIL_HERE",
+        "subject": "={{ 'Appointment cancelled: ' + $('Find Event to Cancel').first().json.customer_name + ' on ' + $('Find Event to Cancel').first().json.date + ' ' + $('Find Event to Cancel').first().json.time }}",
+        "emailType": "text",
+        "message": "={{ 'The AI receptionist cancelled an appointment. Customer: ' + $('Find Event to Cancel').first().json.customer_name + '. Date: ' + $('Find Event to Cancel').first().json.date + '. Time: ' + $('Find Event to Cancel').first().json.time + '.' }}",
+        "options": {}
+      },
+      "id": "0e432229-d0c0-4c50-8294-429cad31eb50",
+      "name": "Notify Staff of Cancellation",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4360,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event to Cancel').first().json;\nreturn [{ json: {\n  success: true,\n  customer_name: f.customer_name,\n  date: f.date, time: f.time,\n  message: 'Cancelled. The appointment for ' + f.customer_name + ' on ' + f.date + ' at ' + f.time + ' has been cancelled.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "6f4390fe-d890-4d5b-a54b-51bb5bf50b7d",
+      "name": "Cancel Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4620,
+        1900
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Find Event to Cancel').first().json;\nreturn [{ json: {\n  success: false,\n  customer_name: f.customer_name,\n  date: f.date, time: f.time,\n  message: 'I could not find a booking for ' + f.customer_name + ' on ' + f.date + ' at ' + f.time + '. Please check the name and date, or take a message.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "724e7f0d-fa71-473c-8f27-5af14a3d0d61",
+      "name": "Cancel Not Found",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3580,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst args = input.args || {};\nreturn [{ json: {\n  Timestamp: new Date().toISOString(),\n  Name: String(args.customer_name || ''),\n  Phone: String(args.phone || ''),\n  Message: String(args.message || ''),\n  Status: 'New message'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "5c4981bb-8362-4649-83c9-57142bacd5c3",
+      "name": "Build Message Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Messages",
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "33c74a95-55bd-4513-b047-d85c572622af",
+      "name": "Log Message in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2800,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "PASTE_YOUR_STAFF_EMAIL_HERE",
+        "subject": "={{ 'New phone message from ' + $('Build Message Row').first().json.Name }}",
+        "emailType": "text",
+        "message": "={{ 'The AI receptionist took a message. Name: ' + $('Build Message Row').first().json.Name + '. Phone: ' + $('Build Message Row').first().json.Phone + '. Message: ' + $('Build Message Row').first().json.Message }}",
+        "options": {}
+      },
+      "id": "473a5337-69cd-461d-bbc8-686552ababf1",
+      "name": "Send Message to Staff",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3060,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $('Build Message Row').first().json;\nreturn [{ json: {\n  success: true,\n  customer_name: r.Name,\n  message: 'Message saved for ' + r.Name + '. The team will call back.'\n} }];",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "ef39567b-fc7a-451d-9cc4-500d6fd51de0",
+      "name": "Message Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3320,
+        2300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SETUP — replace every PASTE_YOUR_... value before the first run\n- Google Calendar ID: the business calendar (often the business Gmail address, or 'primary').\n- Google Sheet ID: create a sheet with two tabs: 'Appointments' and 'Messages' (headers in README.md).\n- Staff email: where confirmations and messages go.\n- Timezone offset: business timezone, e.g. -05:00 (US Eastern), +00:00 (UK), +10:00 (Sydney). Change it again when daylight saving changes.\n- SECURITY — the webhook rejects EVERYTHING until these two are real values:\n  * Webhook secret (Verify Retell Signature node): a random string, 32+ characters. Same value as the X-Agent-Secret header on the Retell tools.\n  * Retell API key (same node): the Retell API key with the 'webhook' badge — it verifies Retell's signature on every request.\n- Webhook node: Options > Raw Body must be ON (signature check needs the raw request bytes).\n- Connect Google Calendar, Google Sheets and Gmail credentials on each node (credentials live in n8n, never in this file).",
+        "height": 220,
+        "width": 560,
+        "color": 4
+      },
+      "id": "4494fd23-8fe6-4798-916e-efb3d8659469",
+      "name": "Setup — Read First",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## HOW IT WORKS\nRetell custom tools POST to this webhook as { name, call, args }. Security runs first:\n1) 'Verify Retell Signature' checks Retell's X-Retell-Signature (HMAC over the raw body)\n   AND the X-Agent-Secret header on tool calls. Anything unverified gets a generic 401.\n2) 'Validate Tool Input' checks every field (name, phone, date, time, service) and\n   cleans it before the workflow touches Calendar, Sheets or Gmail.\n3) 'Count Recent Calls' counts the caller's phone in the Appointments log — max 10\n   tool calls per phone per hour.\nThen the router reads body.name + body.args, and the IF chain picks one tool: check\navailability, book, reschedule, cancel, or take a message. Call events (call_ended etc.)\nget a plain acknowledgement. Every tool returns { success, message, ... } — Retell reads\nthe message back to the caller. Errors are always generic — no internals leak.",
+        "height": 180,
+        "width": 560,
+        "color": 5
+      },
+      "id": "3755bfa0-579c-4c30-8909-beb0c18e78cf",
+      "name": "How It Works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        820,
+        20
+      ]
+    },
+    {
+      "id": "eb0bd9be-6062-4769-a2c3-1c7edd93dcda",
+      "name": "Verify Retell Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Verify Retell Signature + webhook secret. Runs once per request.\n// Needs the Webhook node \"Raw Body\" option ON: the raw bytes arrive in binary property \"data\".\n// Retell signs EVERY request (tool calls and call events) with X-Retell-Signature:\n//   v=<unix ms>,d=<hex HMAC-SHA256 of raw body + timestamp>, keyed by the Retell API key\n//   that has the \"webhook\" badge. Timestamp must be within 5 minutes (replay protection).\n// Tool calls must ALSO carry the shared secret header X-Agent-Secret (set on each Retell\n// custom function). Call events carry no custom headers, so they skip the secret check.\n// If anything fails, the request is rejected — the Reject node answers with a generic 401\n// and NO reason is ever sent back. \"signature_status\" below is only visible in the\n// n8n execution log, for debugging.\nconst crypto = require('crypto');\n\nconst RETELL_API_KEY = 'PASTE_YOUR_RETELL_WEBHOOK_API_KEY_HERE';\nconst WEBHOOK_SECRET = 'PASTE_YOUR_WEBHOOK_SECRET_HERE';\nconst REQUIRE_SIGNATURE = true; // set false ONLY while diagnosing a 401 problem; the secret header still protects tool calls\nconst MAX_AGE_MS = 5 * 60 * 1000;\n\nfunction safeEqual(a, b) {\n  if (typeof a !== 'string' || typeof b !== 'string') return false;\n  const ba = Buffer.from(a, 'utf8');\n  const bb = Buffer.from(b, 'utf8');\n  if (ba.length !== bb.length) return false;\n  return crypto.timingSafeEqual(ba, bb);\n}\n\nconst input = $input.first();\nconst headers = (input.json && input.json.headers) || {};\nconst signature = String(headers['x-retell-signature'] || '');\nconst providedSecret = String(headers['x-agent-secret'] || '');\n\nlet status = 'ok';\nlet rawBody = '';\ntry {\n  const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n  rawBody = buf ? buf.toString('utf8') : '';\n} catch (e) {\n  rawBody = '';\n}\nif (!rawBody) status = 'raw_body_missing';\n\nlet body = {};\nif (status === 'ok') {\n  try { body = JSON.parse(rawBody); } catch (e) { status = 'bad_json'; }\n}\n\nif (status === 'ok' && REQUIRE_SIGNATURE) {\n  if (RETELL_API_KEY.indexOf('PASTE_YOUR_') === 0) {\n    status = 'not_configured';\n  } else {\n    const m = /^v=(\\d+),d=([0-9a-fA-F]+)$/.exec(signature);\n    if (!m) {\n      status = 'signature_missing';\n    } else {\n      const ts = parseInt(m[1], 10);\n      if (isNaN(ts) || Math.abs(Date.now() - ts) > MAX_AGE_MS) {\n        status = 'signature_stale';\n      } else {\n        const expected = crypto.createHmac('sha256', RETELL_API_KEY).update(rawBody + m[1]).digest('hex');\n        if (!safeEqual(expected.toLowerCase(), m[2].toLowerCase())) status = 'signature_invalid';\n      }\n    }\n  }\n}\n\nif (status === 'ok') {\n  const isToolCall = !!(body.name || body.function_call);\n  if (isToolCall) {\n    if (WEBHOOK_SECRET.indexOf('PASTE_YOUR_') === 0) {\n      status = 'not_configured';\n    } else if (!safeEqual(providedSecret, WEBHOOK_SECRET)) {\n      status = 'secret_mismatch';\n    }\n  }\n}\n\nif (status !== 'ok') {\n  return [{ json: { authorized: false, signature_status: status } }];\n}\nconst out = Object.assign({}, body, { authorized: true, signature_status: 'ok' });\nreturn [{ json: out }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "9128c64e-4ab1-4869-b73a-13cf9ce6952a",
+      "name": "Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "dc681ced-9abf-4bf6-8e8b-4152ebbf2319",
+            "leftValue": "={{ $json.authorized ? 'yes' : 'no' }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "yes"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      }
+    },
+    {
+      "id": "eec0a8a4-d274-4152-9021-2467e5cfc7b6",
+      "name": "Reject — Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        60
+      ],
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "{\"success\":false,\"message\":\"Sorry, I could not process that request.\"}",
+        "responseCode": 401
+      }
+    },
+    {
+      "id": "146eb183-6364-4f91-a749-93d21cfcd6d4",
+      "name": "Validate Tool Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Validate + sanitize every tool input before the workflow touches Calendar, Sheets or Gmail.\n// Invalid input gets a generic error (no detail leaks to the caller). The internal reason\n// is in \"validation_detail\" — visible only in the n8n execution log, for debugging.\n// Service names must match ALLOWED_SERVICES below — fill it with the business's real services.\n// Business hours 09:00-17:00 must match the \"Compute Day Slots\" node.\nconst input = $input.first().json;\nconst args = input.args || {};\nconst tool = String(input.tool || '');\n\nconst ALLOWED_SERVICES = ['PASTE_YOUR_SERVICE_1_HERE', 'PASTE_YOUR_SERVICE_2_HERE'];\nconst SERVICES_CONFIGURED = !ALLOWED_SERVICES.some(function (s) { return s.indexOf('PASTE_YOUR_') === 0; });\nconst TIMEZONE_OFFSET = 'PASTE_YOUR_TIMEZONE_OFFSET_HERE';\nconst OPEN_HOUR = 9;\nconst CLOSE_HOUR = 17;\n\nfunction clean(v, max) {\n  let s = String(v === null || v === undefined ? '' : v);\n  s = s.replace(/[\\u0000-\\u001F\\u007F]/g, '').trim();\n  if (s.length > max) s = s.slice(0, max);\n  return s;\n}\nfunction validDate(str) {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(str)) return false;\n  const d = new Date(str + 'T00:00:00Z');\n  if (isNaN(d.getTime())) return false;\n  return d.toISOString().slice(0, 10) === str;\n}\nfunction todayInBusinessTz() {\n  let offsetMin = 0;\n  const m = /^([+-])(\\d{2}):(\\d{2})$/.exec(TIMEZONE_OFFSET);\n  if (m) offsetMin = (m[1] === '-' ? -1 : 1) * (parseInt(m[2], 10) * 60 + parseInt(m[3], 10));\n  return new Date(Date.now() + offsetMin * 60000).toISOString().slice(0, 10);\n}\nfunction notPast(str) { return str >= todayInBusinessTz(); }\nfunction validTime(str) {\n  const m = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(str);\n  if (!m) return false;\n  const mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);\n  return mins >= OPEN_HOUR * 60 && mins < CLOSE_HOUR * 60;\n}\nfunction validTimeFormat(str) { return /^([01]\\d|2[0-3]):([0-5]\\d)$/.test(str); }\nfunction validName(str) { return /^[\\p{L}\\p{M}'’\\- ]{2,60}$/u.test(str); }\nfunction validPhone(str) { return /^\\+?[1-9]\\d{6,14}$/.test(str.replace(/[\\s\\-()]/g, '')); }\nfunction validEmail(str) { return str === '' || /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(str); }\nfunction validService(str) {\n  if (!/^[\\p{L}\\p{M}0-9'’\\-&/() ]{2,80}$/u.test(str)) return false;\n  if (!SERVICES_CONFIGURED) return false;\n  return ALLOWED_SERVICES.map(function (s) { return s.toLowerCase(); }).indexOf(str.toLowerCase()) !== -1;\n}\n\nconst TOOLS = ['check_availability', 'book_appointment', 'reschedule_appointment', 'cancel_appointment', 'take_message'];\nlet ok = true;\nlet detail = '';\n\n// Call events (call_ended etc.) carry no tool input — let them through to the acknowledgement.\nif (tool === '__event__') {\n  return [{ json: { tool: tool, args: args, call_id: input.call_id || '', call_from_number: input.call_from_number || '', valid: true, validation_detail: '' } }];\n}\n\nconst a = {\n  customer_name: clean(args.customer_name, 60),\n  phone: clean(args.phone, 20),\n  service: clean(args.service, 80),\n  date: clean(args.date, 10),\n  time: clean(args.time, 5),\n  old_date: clean(args.old_date, 10),\n  old_time: clean(args.old_time, 5),\n  new_date: clean(args.new_date, 10),\n  new_time: clean(args.new_time, 5),\n  notes: clean(args.notes, 500),\n  email: clean(args.email, 100),\n  message: clean(args.message, 500),\n  duration_minutes: Number(args.duration_minutes) || 30\n};\n\nif (TOOLS.indexOf(tool) === -1) { ok = false; detail = 'unknown_tool'; }\nif (ok && (a.duration_minutes < 5 || a.duration_minutes > 480)) { ok = false; detail = 'bad_duration'; }\nif (ok && tool === 'check_availability') {\n  if (!validDate(a.date) || !notPast(a.date)) { ok = false; detail = 'bad_date'; }\n  else if (a.service && !SERVICES_CONFIGURED) { ok = false; detail = 'services_not_configured'; }\n  else if (a.service && !validService(a.service)) { ok = false; detail = 'bad_service'; }\n}\nif (ok && tool === 'book_appointment') {\n  if (!validName(a.customer_name)) { ok = false; detail = 'bad_name'; }\n  else if (!validPhone(a.phone)) { ok = false; detail = 'bad_phone'; }\n  else if (!SERVICES_CONFIGURED) { ok = false; detail = 'services_not_configured'; }\n  else if (!validService(a.service)) { ok = false; detail = 'bad_service'; }\n  else if (!validDate(a.date) || !notPast(a.date)) { ok = false; detail = 'bad_date'; }\n  else if (!validTime(a.time)) { ok = false; detail = 'bad_time'; }\n  else if (!validEmail(a.email)) { ok = false; detail = 'bad_email'; }\n}\nif (ok && tool === 'reschedule_appointment') {\n  if (!validName(a.customer_name)) { ok = false; detail = 'bad_name'; }\n  else if (!validDate(a.old_date) || !validTimeFormat(a.old_time)) { ok = false; detail = 'bad_old_date'; }\n  else if (!validDate(a.new_date) || !notPast(a.new_date)) { ok = false; detail = 'bad_date'; }\n  else if (!validTime(a.new_time)) { ok = false; detail = 'bad_time'; }\n}\nif (ok && tool === 'cancel_appointment') {\n  if (!validName(a.customer_name)) { ok = false; detail = 'bad_name'; }\n  else if (!validDate(a.date) || !validTimeFormat(a.time)) { ok = false; detail = 'bad_date'; }\n}\nif (ok && tool === 'take_message') {\n  if (!validName(a.customer_name)) { ok = false; detail = 'bad_name'; }\n  else if (!validPhone(a.phone)) { ok = false; detail = 'bad_phone'; }\n  else if (a.message.length < 1) { ok = false; detail = 'bad_message'; }\n}\n\nreturn [{ json: { tool: tool, args: a, call_id: input.call_id || '', call_from_number: input.call_from_number || '', valid: ok, validation_detail: ok ? '' : detail } }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "3db5f623-7528-4994-81c3-ae2e040efde8",
+      "name": "Input Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        300
+      ],
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "8e00c0c5-e122-4423-906d-15061ba35982",
+            "leftValue": "={{ $json.valid ? 'yes' : 'no' }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "yes"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      }
+    },
+    {
+      "id": "0ccf25e7-8674-44b4-b4de-d8209934ea06",
+      "name": "Validation Failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        60
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { success: false, message: 'Sorry, I could not process that request. Please check the details and try again.' } }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "03c3dae1-05fc-4c22-aee3-c35dc44bc2fa",
+      "name": "Read Appointments Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1760,
+        300
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE",
+        "sheetName": "Appointments",
+        "returnAll": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c830a840-f504-4b1e-af11-2b8909a626e6",
+      "name": "Count Recent Calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Rate limit: max 10 tool calls per phone number per hour, counted from the Appointments\n// sheet log (Timestamp + Phone columns). No phone on the request (call events, or a tool\n// call without a phone) = no key to count, so the check is skipped for that request.\n// If the sheet read fails, the count is 0 and the call goes through — the secret + signature\n// checks above are the real gate; this is only abuse mitigation, so it fails open.\nconst LIMIT = 10;\nconst WINDOW_MS = 60 * 60 * 1000;\n\nfunction norm(p) { return String(p || '').replace(/[\\s\\-()]/g, ''); }\n\nconst prev = $('Validate Tool Input').first().json;\nconst key = norm((prev.args && prev.args.phone) || prev.call_from_number || '');\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) {\n  return r && typeof r.Timestamp === 'string' && typeof r.Phone === 'string';\n});\nlet count = 0;\nif (key) {\n  const since = Date.now() - WINDOW_MS;\n  for (const r of rows) {\n    const t = Date.parse(r.Timestamp);\n    if (!isNaN(t) && t >= since && norm(r.Phone) === key) count++;\n  }\n}\nreturn [{ json: {\n  tool: prev.tool,\n  args: prev.args,\n  call_id: prev.call_id,\n  call_from_number: prev.call_from_number || '',\n  rate_key: key ? 'set' : 'none',\n  recent_calls: count,\n  limit: LIMIT,\n  under_limit: count < LIMIT\n} }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "1fc1de61-de11-409d-94c8-eb04c1f6ed95",
+      "name": "Under Rate Limit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2280,
+        300
+      ],
+      "parameters": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "4fe7ca84-ca1b-499b-acfb-1cbf1a3c9b02",
+            "leftValue": "={{ $json.under_limit ? 'yes' : 'no' }}",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "rightValue": "yes"
+          }
+        ],
+        "options": {
+          "caseSensitive": true,
+          "leftValue": "",
+          "typeValidation": "loose"
+        }
+      }
+    },
+    {
+      "id": "b90f2280-4b3a-43b2-8753-abc35843932e",
+      "name": "Rate Limit Exceeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        60
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { success: false, message: 'Sorry, I could not process that request right now. Please try again later or ask for a member of staff.' } }];",
+        "mode": "runOnceForAllItems"
+      }
+    }
+  ],
+  "connections": {
+    "Retell Tool Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Verify Retell Signature",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route Tool Call": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate Tool Input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Is Check Availability?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Compute Day Slots",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Is Book Appointment?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Is Book Appointment?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Booking Details",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Is Reschedule?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Is Reschedule?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Reschedule Details",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Is Cancel?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Is Cancel?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Cancel Details",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Is Take Message?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Is Take Message?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Message Row",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Acknowledge Event",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Acknowledge Event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Compute Day Slots": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get Day Events",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get Day Events": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Filter Free Slots",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Filter Free Slots": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Booking Details": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Create Calendar Event",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Booking Row",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Booking Row": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log Booking in Sheet",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log Booking in Sheet": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send Booking Confirmation",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Send Booking Confirmation": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Booking Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Booking Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Reschedule Details": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find Old Events",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find Old Events": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find Event by Name",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find Event by Name": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Event Found? (Reschedule)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Event Found? (Reschedule)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Delete Old Event",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Reschedule Not Found",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Delete Old Event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Create Replacement Event",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create Replacement Event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Reschedule Row",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Reschedule Row": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log Reschedule in Sheet",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log Reschedule in Sheet": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify Staff of Reschedule",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify Staff of Reschedule": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reschedule Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reschedule Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reschedule Not Found": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Cancel Details": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find Events to Cancel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find Events to Cancel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find Event to Cancel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find Event to Cancel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Event Found? (Cancel)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Event Found? (Cancel)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Delete Cancelled Event",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cancel Not Found",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Delete Cancelled Event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build Cancel Row",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Cancel Row": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log Cancellation in Sheet",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log Cancellation in Sheet": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify Staff of Cancellation",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify Staff of Cancellation": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cancel Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cancel Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cancel Not Found": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build Message Row": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log Message in Sheet",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log Message in Sheet": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send Message to Staff",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Send Message to Staff": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Message Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Message Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Verify Retell Signature": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Authorized?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route Tool Call",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Reject — Unauthorized",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate Tool Input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read Appointments Log",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Validation Failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validation Failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read Appointments Log": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Count Recent Calls",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Count Recent Calls": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Under Rate Limit?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Under Rate Limit?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Is Check Availability?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Rate Limit Exceeded",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Rate Limit Exceeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Retell",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
